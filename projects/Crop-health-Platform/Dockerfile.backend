@@ -1,0 +1,50 @@
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
+
+# Install essential system dependencies for PostgreSQL, OpenCV, and compilation
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-client \
+    libpq-dev \
+    build-essential \
+    gcc \
+    g++ \
+    libgl1 \
+    libglib2.0-0 \
+    libgeos-dev \
+    libproj-dev \
+    python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create and activate virtual environment to avoid permission/filesystem issues with system binaries
+RUN python -m venv /opt/venv
+
+# Pre-install CPU-only PyTorch (avoids 2.5GB CUDA download and memory issues)
+RUN pip install --upgrade pip setuptools wheel && \
+    pip install torch==2.2.2 torchvision==0.17.2 --index-url https://download.pytorch.org/whl/cpu
+
+# Copy requirements and install dependencies
+COPY backend/requirements.txt .
+RUN sed '/^torch==/d; /^torchvision==/d' requirements.txt > requirements.docker.txt && \
+    pip install -r requirements.docker.txt --extra-index-url https://download.pytorch.org/whl/cpu && \
+    rm -rf /tmp/* /root/.cache
+
+
+# Copy application code
+COPY . .
+
+# Create required runtime directories
+RUN mkdir -p data/uploads data/models /tmp/crop-health-tts
+
+# Expose backend API port
+EXPOSE 8000
+
+# Default command
+CMD ["uvicorn", "backend.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

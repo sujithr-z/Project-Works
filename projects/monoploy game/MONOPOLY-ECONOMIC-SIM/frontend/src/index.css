@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --bg-dark: #0d0b15;
+  --bg-board-center: #13101e;
+  --bg-card: #1a1528;
+  --bg-card-hover: #231c36;
+  --border-subtle: rgba(147, 112, 219, 0.15);
+  --purple-primary: #7c3aed;
+  --purple-hover: #6d28d9;
+  --purple-glow: rgba(124, 58, 237, 0.4);
+  --neon-green: #22c55e;
+  --neon-cyan: #06b6d4;
+  --neon-pink: #ec4899;
+  --neon-amber: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(ellipse at 50% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+  color: #f1f5f9;
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Richup style card panel */
+.richup-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.richup-input {
+  background: #140f21;
+  border: 1.5px solid rgba(147, 112, 219, 0.25);
+  border-radius: 12px;
+  color: white;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.richup-input:focus {
+  border-color: var(--purple-primary);
+  box-shadow: 0 0 15px var(--purple-glow);
+}
+
+.btn-richup-primary {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  color: white;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-richup-primary:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5);
+}
+
+.btn-richup-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-richup-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-richup-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+
+/* 3D Dice styling */
+.dice-3d {
+  width: 52 h;
+  width: 52px;
+  height: 52px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 
+    inset -3px -3px 6px rgba(0, 0, 0, 0.25),
+    0 10px 20px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 900;
+  color: #1e1b4b;
+  position: relative;
+  user-select: none;
+}
+
+/* Board styling matching Richup.io */
+.richup-board-container {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  grid-template-rows: repeat(11, 1fr);
+  width: 740px;
+  height: 740px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  gap: 3px;
+  background: #090710;
+  padding: 8px;
+  border-radius: 24px;
+  border: 2px solid rgba(147, 112, 219, 0.2);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+  position: relative;
+}
+
+.richup-board-center {
+  grid-column: 2 / 11;
+  grid-row: 2 / 11;
+  background: var(--bg-board-center);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.richup-tile {
+  background: #181427;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.richup-tile:hover {
+  transform: scale(1.05);
+  z-index: 30;
+  border-color: #a78bfa;
+  box-shadow: 0 0 20px rgba(167, 139, 250, 0.4);
+}
+
+/* Color Pills on property tiles */
+.tile-pill-top {
+  height: 8px;
+  width: 100%;
+  border-radius: 3px;
+  margin-bottom: 2px;
+}
+
+.tile-pill-bottom {
+  height: 8px;
+  width: 100%;
+  border-radius: 3px;
+  margin-top: 2px;
+}
+
+.tile-pill-left {
+  width: 8px;
+  height: 100%;
+  border-radius: 3px;
+  margin-right: 2px;
+}
+
+.tile-pill-right {
+  width: 8px;
+  height: 100%;
+  border-radius: 3px;
+  margin-left: 2px;
+}
+
+/* Floating icons animation for home/lobby */
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(4deg); }
+}
+
+.animate-float-slow {
+  animation: floatIcon 6s ease-in-out infinite;
+}
+
+.animate-float-fast {
+  animation: floatIcon 4s ease-in-out infinite;
+}

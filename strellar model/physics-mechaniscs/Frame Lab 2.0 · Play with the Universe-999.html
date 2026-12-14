@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FRAME LAB 2.0 · Play with the Universe</title>
+<style>
+:root{--bg:#02030a;--fg:#e4ecff;--mut:#8593b8;--acc:#6fb1ff;--gold:#ffd36a;--cy:#6fe3ff;--red:#ff7b88;--panel:rgba(6,10,26,.8);--line:rgba(111,177,255,.28);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.p{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:8px;backdrop-filter:blur(8px);padding:8px 11px;z-index:2}
+.mono,table,b,.v{font-family:ui-monospace,Menlo,Consolas,monospace}
+#top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px}
+#top>b{letter-spacing:.28em;font-size:12px;color:var(--acc)}
+#badge{font:11px ui-monospace,monospace;padding:2px 8px;border-radius:10px;border:1px solid;margin-left:auto}
+.REAL{color:#7dffb0}.SIMP{color:var(--gold)}.HYPO{color:var(--red)}
+button,select{font:inherit;font-size:12px;color:var(--fg);background:transparent;border:1px solid var(--line);padding:4px 10px;border-radius:5px;cursor:pointer}
+select{background:#0a1226}
+button.on,button:hover{background:rgba(111,177,255,.2);border-color:var(--acc)}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+details.p{max-height:calc(100% - 190px);overflow:auto}summary{cursor:pointer;color:var(--mut);font:500 11px ui-monospace,monospace;letter-spacing:.1em}
+#left{top:calc(56px + env(safe-area-inset-top,0px));left:10px;width:min(290px,46vw)}
+#right{top:calc(56px + env(safe-area-inset-top,0px));right:10px;width:min(330px,48vw)}
+label{display:block;color:var(--mut);font-size:11.5px;margin-top:6px}label b{float:right;color:var(--fg);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+table{border-collapse:collapse;width:100%;font-size:11px}td,th{padding:1px 4px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}td:last-child{color:var(--mut);text-align:left;font-size:10px}
+#ck td:last-child,#ck th:last-child{color:inherit;text-align:right;font-size:11px}tr.me td{color:var(--gold)}
+canvas#dg{width:100%;background:rgba(0,0,0,.35);border-radius:5px;margin-top:6px}
+.mb{font-size:11.5px;color:var(--mut)}em{color:var(--gold);font-style:normal}
+#nar{left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(780px,94vw)}
+#txt{font-size:15px;line-height:1.5;min-height:2.9em;margin:2px 0 4px}
+#mth{font-size:12px;color:var(--mut);border-left:2px solid var(--gold);padding-left:8px;margin:4px 0}
+#modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,3,10,.7);z-index:5}
+#modal>div{background:#0a1226;border:1px solid var(--acc);border-radius:10px;padding:18px;max-width:420px;font-size:15px}
+body.D #left,body.D .sbx{display:none}body.S .dsc{display:none}
+</style></head><body class="D">
+<canvas id="gl"></canvas>
+<div class="p" id="top"><b>FRAME LAB 2.0</b><button id="mD" class="on">Discovery</button><button id="mS">Universe Sandbox</button><span id="badge" title=""></span></div>
+<details class="p" id="left" open><summary>CREATE · EDIT</summary>
+<div class="row" id="mk"></div>
+<div class="row"><select id="pre"></select><label style="margin:0"><input type="checkbox" id="pdc" checked> predict first</label></div>
+<label>Speed of light c (hypothetical dial) <b id="co"></b><input type="range" id="ic" min="8" max="300" value="30"></label>
+<div id="sel" style="display:none"><div id="sn" class="mono" style="color:var(--gold);margin-top:8px"></div>
+<label>Mass M <b id="mv"></b><input id="sm" type="range" min="-3" max="4.5" step=".01"></label>
+<label>Radius r <b id="rv"></b><input id="sr" type="range" min=".1" max="16" step=".05"></label>
+<div id="den" class="mb"></div>
+<div class="row"><button id="b100">M×100</button><button id="bT">Thrust ▲</button><button id="bB">Brake ▼</button><button id="bP">Photon</button><button id="bC">Light curtain</button><button id="bR">Ride</button><button id="bF">Follow</button><button id="bX">Delete</button></div></div></details>
+<details class="p" id="right" open><summary>MEASUREMENTS</summary><div id="ms"></div><canvas id="dg" width="300" height="170"></canvas><table id="ck"></table></details>
+<div class="p" id="nar"><div id="txt"></div><div id="mth" hidden></div>
+<div class="row"><button id="rw">⏮ Rewind</button><button id="pp">⏸ Pause</button><button id="rs">↻ Reset</button><label style="margin:0;flex:1;min-width:110px">Time rate <b id="rtv"></b><input id="rt" type="range" min=".25" max="15" step=".25" value="3"></label>
+<span class="dsc"><button id="pv">◀</button><button id="nx">Next ▶</button><button id="mt">Why? (math)</button></span></div></div>
+<div id="modal"><div id="mq"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),f=(v,d=2)=>!isFinite(v)?'∞':(Math.abs(v)>=1e5||(v!==0&&Math.abs(v)<1e-3))?(+v).toExponential(1):(+v).toFixed(d),G=1,C0=30,H0=.01;
+const S={c:C0,t:0,rate:3,dir:1,run:true,B:[],sel:null,ev:[],follow:false,ride:false,n:0,last:'solar',pick:-1};
+const cs={yaw:.6,pit:.55,d:170,tx:0,tz:0};
+const K={planet:{M:2,r:1.2,col:0x58d18f},moon:{M:.01,r:.4,col:0xc9c9d4},star:{M:500,r:5,col:0xffd9a0},neutron:{M:400,r:.9,col:0x9fd0ff},bh:{M:800,r:.1,col:0},ship:{M:1e-6,r:.5,col:0x6fe3ff}};
+const rs=b=>2*G*b.M/(S.c*S.c),isBH=b=>!b.ph&&(b.k==='bh'||rs(b)>=b.r),RB=b=>isBH(b)?Math.max(rs(b),.2):b.r;
+const gam=b=>Math.sqrt(1+(b.ux*b.ux+b.uz*b.uz)/(S.c*S.c)),vel=b=>{if(b.ph)return[b.ux,b.uz];const g=gam(b);return[b.ux/g,b.uz/g]};
+// ---------- physics: velocity Verlet on proper velocity u=γv (|v|<c always) ----------
+function acc(A){for(const b of A){b.ax=b.az=b.phi=0}
+for(const b of A)for(const o of A){if(o===b||!(o.M>0))continue;const dx=o.x-b.x,dz=o.z-b.z,e=.5*RB(o),d2=dx*dx+dz*dz+e*e,d=Math.sqrt(d2),k=G*o.M/(d2*d)*(b.ph?2:1);b.ax+=k*dx;b.az+=k*dz;b.phi-=G*o.M/d}}
+function kick(b,h){if(b.held)return;b.ux+=b.ax*h;b.uz+=b.az*h;if(b.ph){const s=Math.hypot(b.ux,b.uz)||1;b.ux*=S.c/s;b.uz*=S.c/s;return}
+if(b.th){const m=Math.hypot(b.ux,b.uz),hx=m>1e-6?b.ux/m:1,hz=m>1e-6?b.uz/m:0,a=b.th*3/gam(b);b.ux+=hx*a*h;b.uz+=hz*a*h}}
+function step(A,h){acc(A);for(const b of A)kick(b,h/2);for(const b of A)if(!b.held){const v=vel(b);b.x+=v[0]*h;b.z+=v[1]*h}acc(A);
+for(const b of A){kick(b,h/2);if(!b.ph&&b.tau!==undefined)b.tau+=h*Math.sqrt(Math.max(0,1+2*b.phi/(S.c*S.c)))/gam(b)}}
+// ---------- three ----------
+const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x02030a);
+const cam=new THREE.PerspectiveCamera(50,1,.3,4000);sc.add(new THREE.AmbientLight(0x6070a0,.8));const sun=new THREE.PointLight(0xffe2b8,2.2,0,0);sc.add(sun);
+const rsz=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rsz);
+const AD=THREE.AdditiveBlending;
+const tex=(fn)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');fn(x);return new THREE.CanvasTexture(c)};
+const GT=tex(x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
+const DT=tex(x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(.37,'rgba(255,255,255,0)');g.addColorStop(.4,'rgba(255,240,200,1)');g.addColorStop(.6,'rgba(255,150,50,.6)');g.addColorStop(1,'rgba(255,80,20,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
+const glow=(col,s,par,o=1)=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color:col,transparent:true,opacity:o,blending:AD,depthWrite:false}));p.scale.set(s,s,1);par.add(p);return p};
+{const P=[];for(let i=0;i<2500;i++){const a=Math.random()*6.283,e=Math.acos(2*Math.random()-1),r=1500;P.push(r*Math.sin(e)*Math.cos(a),r*Math.cos(e),r*Math.sin(e)*Math.sin(a))}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));sc.add(new THREE.Points(g,new THREE.PointsMaterial({size:3,map:GT,transparent:true,blending:AD,depthWrite:false,color:0xbfd0ff})))}
+// spacetime grid: a VISUALISATION of potential depth, h = -14 ln(1+|Φ|/8), not a material fabric
+const NG=61,SP=5,OF=-150,gp=new Float32Array(2*NG*(NG-1)*6),gc=new Float32Array(gp.length),gg=new THREE.BufferGeometry();
+gg.setAttribute('position',new THREE.BufferAttribute(gp,3));gg.setAttribute('color',new THREE.BufferAttribute(gc,3));sc.add(new THREE.LineSegments(gg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.75,blending:AD,depthWrite:false})));
+const hh=new Float32Array(NG*NG);
+function grid(){for(let i=0;i<NG;i++)for(let j=0;j<NG;j++){const x=OF+i*SP,z=OF+j*SP;let ph=0;for(const o of S.B){if(!(o.M>0))continue;const dx=x-o.x,dz=z-o.z,e=1.5*RB(o);ph+=G*o.M/Math.sqrt(dx*dx+dz*dz+e*e)}hh[i*NG+j]=-14*Math.log1p(ph/8)-2}
+let n=0;const pv=(i,j)=>{const h=hh[i*NG+j],k=Math.min(1,-h/45);gp[n]=OF+i*SP;gp[n+1]=h;gp[n+2]=OF+j*SP;gc[n]=.15+.85*k;gc[n+1]=.36+.2*k;gc[n+2]=.95-.65*k;n+=3};
+for(let i=0;i<NG;i++)for(let j=0;j<NG-1;j++){pv(i,j);pv(i,j+1)}for(let j=0;j<NG;j++)for(let i=0;i<NG-1;i++){pv(i,j);pv(i+1,j)}
+gg.attributes.position.needsUpdate=gg.attributes.color.needsUpdate=true}
+const pL=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffd36a,transparent:true,opacity:.7}));pL.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(420*3),3));pL.frustumCulled=false;sc.add(pL);
+const fx=[];
+function build(b){const g=new THREE.Group(),col=(K[b.k]||{col:0xffffff}).col;b.g=g;
+if(b.ph){b.halo=glow(0xfff0b0,3,g)}else{
+if(b.k==='ship'){const geo=new THREE.ConeGeometry(.5,2,10);geo.rotateX(Math.PI/2);b.core=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:col,emissive:0x1b6f88}))}
+else{b.core=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshLambertMaterial({color:col}))}
+g.add(b.core);b.halo=glow(col||0xff9a40,6,g,.6);
+b.dk=new THREE.Group();const dm=new THREE.Mesh(new THREE.RingGeometry(1,8,64),new THREE.MeshBasicMaterial({map:DT,transparent:true,blending:AD,depthWrite:false,side:2}));dm.rotation.x=-Math.PI/2;
+const pr=new THREE.Mesh(new THREE.RingGeometry(1.46,1.54,64),new THREE.MeshBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.7,blending:AD,side:2}));pr.rotation.x=-Math.PI/2;b.dk.add(dm,pr);g.add(b.dk)}
+const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(400*3),3));b.trl=new THREE.Line(tg,new THREE.LineBasicMaterial({color:b.ph?0xfff0b0:col||0xff9a40,transparent:true,opacity:.5,blending:AD}));b.trl.frustumCulled=false;sc.add(g,b.trl)}
+function vis(b){const R_=RB(b),bh=isBH(b);b.g.position.set(b.x,0,b.z);if(b.ph)return;const m=b.core.material,col=(K[b.k]||{}).col;
+if(b.k==='ship'){const g=gam(b),v=vel(b);b.core.scale.set(1.6,1.6,1.6/g);if(Math.hypot(v[0],v[1])>1e-4)b.g.rotation.y=Math.atan2(v[0],v[1]);b.halo.scale.setScalar(5)}
+else{b.core.scale.setScalar(R_);const lit=b.k==='star'||b.k==='neutron';m.emissive.setHex(bh?0:lit?col:0);m.color.setHex(bh?0:col);b.halo.visible=!bh;b.halo.scale.setScalar(R_*(b.k==='neutron'?9:lit?5:2.8));b.dk.visible=bh;b.dk.scale.setScalar(Math.max(rs(b),.2))}}
+function trail(b){const t=b.trl.geometry.attributes.position;for(let i=0;i<b.tr.length;i++)t.setXYZ(i,b.tr[i][0],0,b.tr[i][1]);t.needsUpdate=true;b.trl.geometry.setDrawRange(0,b.tr.length)}
+function kill(b){sc.remove(b.g,b.trl);const i=S.B.indexOf(b);if(i>=0)S.B.splice(i,1);if(S.sel===b){S.sel=null;S.ride=false;selUI()}}
+function mk(k,o={}){const d=K[k]||{M:0,r:.1},b={id:++S.n,k,ph:k==='ph',n:o.n||k[0].toUpperCase()+k.slice(1)+S.n,M:o.M??d.M,r:o.r??d.r,x:o.x||0,z:o.z||0,ux:o.ux||0,uz:o.uz||0,tau:0,th:0,tr:[],wl:[],t0:S.t,x0:o.x||0,z0:o.z||0,ax:0,az:0,phi:0};b.M0=b.M;build(b);S.B.push(b);return b}
+function post(){const B=S.B;
+for(const p of B.slice()){if(p.ph){if(S.t<p.t0||Math.hypot(p.x,p.z)>380||S.t-p.t0>40){kill(p);continue}for(const o of B)if(o.M>0&&Math.hypot(o.x-p.x,o.z-p.z)<RB(o)){kill(p);break}}}
+for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){let a=B[i],b=B[j];if(!a||!b||a.ph||b.ph)continue;if(a.M<b.M)[a,b]=[b,a];if(a.M<1e-4||a.held||b.held)continue;
+if(Math.hypot(a.x-b.x,a.z-b.z)<.7*(RB(a)+RB(b))){const T=a.M+b.M;a.ux=(a.M*a.ux+b.M*b.ux)/T;a.uz=(a.M*a.uz+b.M*b.uz)/T;if(b.M>=1e-4)a.r=Math.cbrt(a.r**3+b.r**3);a.M=T;
+const w=glow(0xffffff,RB(a)*6,sc);w.position.set(b.x,0,b.z);fx.push({s:w,l:1});if(S.sel===b)S.sel=a;kill(b);selUI();say('<em>Collision.</em> '+b.n+' was absorbed by '+a.n+'. Momentum conserved; the field around it changed.')}}}
+function evs(){for(const e of S.ev){if(!e.d&&S.t>=e.t&&S.dir>0){e.d=1;e.fn()}else if(e.d&&S.t<e.t&&S.dir<0){e.d=0;if(e.rv)e.rv()}}}
+// ---------- scenarios ----------
+const nm=n=>S.B.find(b=>b.n===n),orb=(k,n,h,d,o={})=>{const v=Math.sqrt(G*h.M/d);return mk(k,{n,x:h.x+d,z:h.z,ux:h.ux+(o.ur||0),uz:h.uz+v,...o})};
+const P={
+solar(){const s=mk('star',{n:'Sun',M:1000,r:6}),e=orb('planet','Earth',s,50);orb('moon','Moon',e,2.2,{x:e.x+2.2,uz:e.uz+Math.sqrt(2/2.2)});orb('planet','Mars',s,85,{M:.6,r:.9});mk('ship',{n:'Ship',x:e.x,z:e.z+9,uz:e.uz});S.sel=nm('Earth');cs.d=150;cs.tx=40;cs.tz=0},
+earth100(){P.solar();S.sel=nm('Earth');S.sel.M*=100;S.follow=true;cs.d=36;
+S.q={t:20,o:['Keeps orbiting, little change','Falls into the Earth','Escapes into space'],ask:'You are about to make Earth 100× heavier. What happens to the Moon?',
+res:()=>{const m=nm('Moon'),e=nm('Earth');if(!m)return[1,'The Moon crashed into Earth. Its speed was set for a 2-mass world; now gravity is 100× stronger, so it cannot stay up.'];const d=Math.hypot(m.x-e.x,m.z-e.z),eps=.5*((m.ux-e.ux)**2+(m.uz-e.uz)**2)-G*e.M/d;return[eps>0?2:0,'Moon: ε = '+f(eps)+' L²/T² → '+(eps<0?'still bound, but on a violently different orbit':'unbound')+'. Earth escape speed at the surface is now '+f(Math.sqrt(2*G*e.M/e.r))+' (was '+f(Math.sqrt(2*G*e.M0/e.r))+').']}}},
+binary(){const a=mk('star',{n:'Star A',M:400,r:5,x:-20,uz:-2.236}),b=mk('star',{n:'Star B',M:400,r:5,x:20,uz:2.236});mk('planet',{n:'Circumbinary',x:0,z:90,ux:2.98,M:1});S.sel=a;cs.d=190;cs.tx=0},
+twin(){S.c=C0;const A=mk('ship',{n:'Stay-home'}),B=mk('ship',{n:'Traveller',z:3,ux:40});S.sel=B;cs.d=230;cs.tx=60;cs.tz=0;cs.pit=.9;
+S.ev.push({t:5,fn:()=>{B.ux=-B.ux;say('Turnaround (an idealised instant flip of velocity, SIMPLIFIED). The Traveller heads home.')},rv:()=>{B.ux=-B.ux}});
+S.q={t:10,o:['Traveller’s clock reads less','Stay-home’s clock reads less','They match'],ask:'A traveller flies out at 0.8c for 5 time units, then returns. When they meet, whose clock shows less time?',res:()=>[0,'Traveller τ = '+f(B.tau)+' vs stay-home τ = '+f(A.tau)+'. γ = 5/3, so τ = 10/γ = 6. The traveller changed frames; the stay-at-home never did.']}},
+blackhole(){const h=mk('bh',{n:'Black hole',M:900});orb('planet','Planet',h,32,{M:.5,r:1});mk('ship',{n:'Probe',x:-80,z:14,ux:6});S.sel=h;cs.d=120;cs.tx=0;cs.tz=0}};
+const PN={solar:'Solar system',earth100:'Experiment: Earth ×100',binary:'Binary stars',twin:'Twin paradox',blackhole:'Black hole encounter'};
+function load(n){S.last=n;S.B.slice().forEach(kill);S.ev=[];S.q=null;S.t=0;S.dir=1;S.c=C0;S.follow=false;S.ride=false;S.sel=null;S.run=true;cs.pit=.55;cs.yaw=.6;P[n]();
+const q=S.q;if(q){S.ev.push({t:q.t,fn:()=>{const[i,tx]=q.res();say((S.pick>=0?'Your prediction: <em>'+q.o[S.pick]+'</em> '+(S.pick===i?'✓ correct. ':'✗ not quite. '):'')+tx);if(n==='twin')S.run=false}});
+if($('pdc').checked){S.run=false;ask(q)}}else say('');selUI();$('pre').value=n;sync()}
+function ask(q){S.pick=-1;$('mq').innerHTML='<p>'+q.ask+'</p><div class="row">'+q.o.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join('')+'</div>';$('modal').style.display='grid';
+$('mq').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pick=+b.dataset.i;$('modal').style.display='none';S.run=true;say('Running. Watch closely — then check the measurement panel.');sync()})}
+// ---------- narration ----------
+let bi=0;const DS=[
+['solar','A star, a world, a moon, a ship. One rule binds them: every mass pulls every other. <em>Drag the Moon. Rewind time.</em>','F = GMm/r², g = GM/r². Integrated with velocity Verlet: symplectic and time-reversible, which is why rewinding works.'],
+['earth100','Something has changed around the Earth. Watch the Moon.','g ∝ M → 100×. vₑ = √(2GM/r) → 10×. The Moon’s old speed is far below the new circular speed √(GM/r), so the orbit collapses.'],
+['binary','Two suns, one dance. Each falls toward the other, and misses.','Equal masses M at separation 2a orbit their centre at v = √(GM/4a). Now try raising one star’s mass past the other.'],
+['twin','Fly out at 0.8c, fly back. Whose clock ran slow?','Δt = γΔτ, γ = 1/√(1−v²/c²) = 5/3. τ_traveller = 10/γ = 6. Δs² = c²Δt² − Δx² is the invariant on the Minkowski diagram.'],
+['blackhole','Something here swallows light. Select the black hole, then send a light curtain.','r_s = 2GM/c². Photon sphere 1.5 r_s, ISCO 3 r_s (Schwarzschild). Light is deflected by 4GM/(bc²) in the weak field, twice the Newtonian value. <b>SIMPLIFIED</b>: no full geodesics.']];
+function say(h){$('txt').innerHTML=h}
+function beat(i){bi=Math.max(0,Math.min(DS.length-1,i));load(DS[bi][0]);if(!$('modal').style.display||$('modal').style.display==='none')say(DS[bi][1]);else $('mq').dataset.s=DS[bi][1];$('mth').innerHTML=DS[bi][2];}
+// ---------- UI ----------
+$('mk').innerHTML=Object.keys(K).map(k=>'<button data-k="'+k+'">+ '+k+'</button>').join('');
+$('mk').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,a=cs.yaw+.6,o=mk(k,{x:cs.tx+14*Math.sin(a),z:cs.tz+14*Math.cos(a)});let D=null,ba=0;for(const q of S.B)if(q!==o&&q.M>0){const d2=(q.x-o.x)**2+(q.z-o.z)**2,g=G*q.M/d2;if(g>ba){ba=g;D=q}}
+if(D&&k!=='bh'){const d=Math.sqrt((D.x-o.x)**2+(D.z-o.z)**2),v=Math.sqrt(G*D.M/d);o.ux=D.ux-(o.z-D.z)/d*v;o.uz=D.uz+(o.x-D.x)/d*v}S.sel=o;selUI();say('Created <em>'+o.n+'</em> on a circular orbit around the strongest nearby mass. Edit it, then press play.')});
+$('pre').innerHTML=Object.entries(PN).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');$('pre').onchange=e=>load(e.target.value);
+function mode(m){document.body.className=m;$('mD').classList.toggle('on',m==='D');$('mS').classList.toggle('on',m==='S')}
+$('mD').onclick=()=>{mode('D');beat(bi)};$('mS').onclick=()=>{mode('S');say('Sandbox. Drag objects, change anything, create anything. Break something.')};
+$('nx').onclick=()=>beat(bi+1);$('pv').onclick=()=>beat(bi-1);$('mt').onclick=()=>{$('mth').hidden=!$('mth').hidden};
+$('pp').onclick=()=>{S.run=!S.run;sync()};$('rw').onclick=()=>{S.dir*=-1;sync()};$('rs').onclick=()=>load(S.last);
+$('rt').oninput=e=>{S.rate=+e.target.value;sync()};
+$('ic').oninput=e=>{S.c=+e.target.value;sync()};
+$('sm').oninput=e=>{if(S.sel)S.sel.M=Math.min(1e5,Math.max(1e-6,Math.pow(10,+e.target.value)))};$('sr').oninput=e=>{if(S.sel)S.sel.r=Math.max(.1,+e.target.value)};
+$('b100').onclick=()=>{if(S.sel){S.sel.M=Math.min(1e5,S.sel.M*100);selUI();say('You just increased <em>'+S.sel.n+'</em>’s mass by 100×. Something has changed around it. Watch the nearby objects.')}};
+const hold=(id,v)=>{const e=$(id);e.onpointerdown=()=>{if(S.sel)S.sel.th=v};e.onpointerup=e.onpointerleave=()=>{if(S.sel)S.sel.th=0}};hold('bT',1);hold('bB',-1);
+function fire(b,dx,dz,dy=0){const h=Math.hypot(dx,dz)||1,p=mk('ph',{n:'photon',x:b.x+dx/h*(RB(b)+.6),z:b.z+dz/h*(RB(b)+.6),ux:S.c*dx/h,uz:S.c*dz/h});p.t0=S.t;return p}
+$('bP').onclick=()=>{const b=S.sel;if(!b)return;const v=vel(b);fire(b,Math.hypot(...v)>1e-3?v[0]:1,Math.hypot(...v)>1e-3?v[1]:0)};
+$('bC').onclick=()=>{const b=S.B.find(q=>isBH(q))||S.sel;if(!b)return;for(let k=-4;k<=4;k++){const p=fire({x:b.x-90,z:b.z+k*4.2,r:0,M:0,k:'x',ph:0},1,0);p.x=b.x-90;p.z=b.z+k*4.2;p.t0=S.t}say('Nine parallel light rays. Same speed, different distances. Why do they bend differently? <em>Closer rays bend more: Δθ ≈ 4GM/(bc²).</em>')};
+$('bR').onclick=()=>{S.ride=!S.ride;$('bR').classList.toggle('on',S.ride);if(S.ride)say('You are now <em>'+(S.sel?S.sel.n:'')+'</em>. You feel at rest; the universe moves. The table compares its clock with the others.')};
+$('bF').onclick=()=>{S.follow=!S.follow;$('bF').classList.toggle('on',S.follow)};$('bX').onclick=()=>{if(S.sel)kill(S.sel)};
+function sync(){$('pp').textContent=S.run?'⏸ Pause':'▶ Play';$('rw').classList.toggle('on',S.dir<0);$('rtv').textContent=f(S.rate)+' T/s';$('co').textContent=f(S.c,0)+(S.c!==C0?' ⚠':'');$('ic').value=S.c;$('rt').value=S.rate}
+function selUI(){const b=S.sel,ok=b&&!b.ph;$('sel').style.display=ok?'block':'none';if(ok){$('sn').textContent=b.n+' · '+b.k;$('sm').value=Math.log10(b.M);$('sr').value=b.r}}
+function badge(){let c='REAL',t='REAL PHYSICS · Newtonian gravity';const ex=S.B.some(b=>isBH(b)||b.ph||b.k==='neutron'||(!b.ph&&gam(b)>1.05));
+if(S.c!==C0){c='HYPO';t='HYPOTHETICAL · c = '+f(S.c,0)+' (default '+C0+')'}else if(ex){c='SIMP';t='SIMPLIFIED · SR kinematics + Schwarzschild weak-field'}
+$('badge').className=c;$('badge').textContent=t;$('badge').title='Units: G=1, c='+S.c+' L/T. c is scaled so relativity shows at orbital speeds (Earth’s true v/c is ~1e-4). The grid is a visualisation of potential depth, not a physical fabric.'}
+// ---------- measurements ----------
+function meas(){const b=S.sel;let h='';
+if(!b)h='<p class="mb">Click an object (drag to move it). Frame: simulation inertial frame, G=1.</p>';
+else if(b.ph)h='<p class="mb"><b>Photon</b> speed = c = '+f(S.c)+' L/T in every frame. τ = 0 along its path. Deflected by massive bodies (SIMPLIFIED).</p>';
+else{let D=null,ba=0;for(const q of S.B)if(q!==b&&q.M>0){const d2=(q.x-b.x)**2+(q.z-b.z)**2,g=G*q.M/d2;if(g>ba){ba=g;D=q}}
+const v=vel(b),sp=Math.hypot(...v),g=gam(b),a=Math.hypot(b.ax,b.az),rows=[['Mass M',f(b.M)+' (×'+f(b.M/b.M0)+')','M'],['Radius r · density',f(b.r)+' · '+f(b.M/(4.18879*b.r**3)),'L · M/L³'],['Speed v',f(sp)+' = '+f(sp/S.c,3)+'c','L/T, sim frame'],['Lorentz γ',f(g,4),'1/√(1−v²/c²)'],['Accel g (field)',f(a),'L/T²'],['Force F = M·g',f(b.M*a,4),'M·L/T²']];
+if(D){const d=Math.hypot(D.x-b.x,D.z-b.z),eps=.5*((b.ux-D.ux)**2+(b.uz-D.uz)**2)-G*D.M/d,ve=Math.sqrt(2*G*D.M/d);rows.push(['Nearest source',D.n+' @ '+f(d),'L'],['Orbital energy ε',f(eps),'L²/T² per mass; &lt;0 bound'],['Escape v here',ve>=S.c?'none (≥c)':f(ve),'L/T'])}
+const vs=Math.sqrt(2*G*b.M/b.r);rows.push(['Escape v, surface',vs>=S.c?'none: inside r_s':f(vs),'L/T'],['Potential Φ',f(b.phi),'L²/T²'],['Coordinate time t',f(S.t),'T'],['Proper time τ',f(b.tau)+' (dτ/dt '+f(b.tau&&S.t?1/g:1,3)+')','T, own clock'],['Interval Δs²',f(S.c**2*(S.t-b.t0)**2-(b.x-b.x0)**2-(b.z-b.z0)**2,1),'L² since birth'],['Frame','sim inertial','']);
+h='<table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>'}
+$('ms').innerHTML=h;
+const me=S.sel&&!S.sel.ph?S.sel:null;let t='<tr><th>clock</th><th>τ</th><th>γ</th><th>γ rel '+(me?me.n.slice(0,6):'–')+'</th></tr>';
+for(const o of S.B){if(o.ph||o.M>50)continue;let gr='–';if(me&&o!==me){const a=vel(o),c=vel(me);gr=f(gam(o)*gam(me)*(1-(a[0]*c[0]+a[1]*c[1])/(S.c*S.c)),3)}t+='<tr'+(o===me?' class="me"':'')+'><td>'+o.n.slice(0,9)+'</td><td>'+f(o.tau)+'</td><td>'+f(gam(o),3)+'</td><td>'+gr+'</td></tr>'}$('ck').innerHTML=t;
+badge();mink()}
+function mink(){const c=$('dg'),x=c.getContext('2d'),W=c.width,Hh=c.height,b=S.sel;x.clearRect(0,0,W,Hh);x.font='10px ui-monospace,monospace';x.fillStyle='#8593b8';x.fillText('x–ct slice · sim frame (Minkowski)',6,12);if(!b||b.ph||b.wl.length<2)return;
+const dT=S.c*(S.t-b.t0)+1e-6,sx=Math.max(Math.abs(b.x-b.x0),Math.abs(dT),5),s=(Hh-34)/(sx*1.1),X=q=>W/2+(q-b.x0)*s,Y=q=>Hh-14-q*s;
+x.lineWidth=1;x.strokeStyle='rgba(255,211,106,.5)';x.setLineDash([4,3]);for(const k of[-1,1]){x.beginPath();x.moveTo(X(b.x0),Y(0));x.lineTo(X(b.x0+k*sx*1.1),Y(sx*1.1));x.stroke()}x.setLineDash([]);
+x.strokeStyle='#6fe3ff';x.lineWidth=2;x.beginPath();b.wl.forEach((p,i)=>{i?x.lineTo(X(p[0]),Y(S.c*(p[1]-b.t0))):x.moveTo(X(p[0]),Y(S.c*(p[1]-b.t0)))});x.stroke();
+const px=X(b.x),py=Y(dT),be=vel(b)[0]/S.c;x.strokeStyle='rgba(111,177,255,.8)';x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(px-be*40,py+40);x.lineTo(px+be*40,py-40);x.moveTo(px-40,py+be*40);x.lineTo(px+40,py-be*40);x.stroke();x.setLineDash([]);
+x.fillStyle='#ffd36a';x.beginPath();x.arc(px,py,4,0,7);x.fill();x.fillStyle='#8593b8';x.fillText('tilted axes = this body’s frame (β='+f(be,2)+')',6,Hh-3)}
+// ---------- input ----------
+const cv=$('gl'),ptr=new Map(),rc=new THREE.Raycaster(),pl0=new THREE.Plane(new THREE.Vector3(0,1,0),0),v3=new THREE.Vector3();let drag=null,pd=0;
+function pick(e){let best=null,bd=28;for(const b of S.B){v3.set(b.x,0,b.z).project(cam);if(v3.z>1)continue;const d=Math.hypot((v3.x+1)/2*innerWidth-e.clientX,(1-v3.y)/2*innerHeight-e.clientY);if(d<bd){bd=d;best=b}}return best}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,e);if(ptr.size===2){const[a,b]=[...ptr.values()];pd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);drag=null;return}
+const p=pick(e);if(p){S.sel=p;p.held=true;S.follow=false;selUI();drag={t:'b',b:p}}else drag={t:(e.button===2||e.shiftKey)?'pan':'rot',x:e.clientX,y:e.clientY}};
+cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,e);if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);cs.d=Math.min(1500,Math.max(4,cs.d*pd/d));pd=d;return}
+if(!drag)return;if(drag.t==='b'){rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight)*2+1},cam);if(rc.ray.intersectPlane(pl0,v3)){drag.b.x=v3.x;drag.b.z=v3.z}}
+else{const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(drag.t==='rot'){cs.yaw-=dx*.006;cs.pit=Math.min(1.5,Math.max(.05,cs.pit+dy*.006))}else{S.follow=false;cs.tx-=(dx*Math.cos(cs.yaw)+dy*Math.sin(cs.yaw))*cs.d*.0017;cs.tz+=(dx*Math.sin(cs.yaw)-dy*Math.cos(cs.yaw))*cs.d*.0017}}};
+cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);if(drag&&drag.b)drag.b.held=false;drag=null};
+cv.addEventListener('wheel',e=>{e.preventDefault();cs.d=Math.min(1500,Math.max(4,cs.d*Math.exp(e.deltaY*.001)))},{passive:false});
+// ---------- loop ----------
+let last=performance.now(),fr=0;
+function frame(n){const dt=Math.min((n-last)/1000,.05);last=n;fr++;
+if(S.run){const st=Math.min(120,Math.ceil(S.rate*dt/H0)),h=S.dir*S.rate*dt/st;for(let k=0;k<st;k++){step(S.B,h);S.t+=h;post();evs()}
+for(const b of S.B){if(S.dir>0){b.tr.push([b.x,b.z]);b.wl.push([b.x,S.t]);if(b.tr.length>400){b.tr.shift();b.wl.shift()}}else{b.tr.pop();b.wl.pop()}}}
+if(S.B.some(b=>!isFinite(b.x+b.z+b.ux+b.uz))){say('<em>Invalid state caught</em> (numerical blow-up). Scenario reset.');load(S.last)}
+for(const b of S.B){vis(b);if(fr%2===0)trail(b)}
+const st=S.B.filter(b=>b.k==='star'||b.k==='neutron').sort((a,b)=>b.M-a.M)[0];if(st)sun.position.set(st.x,8,st.z);
+if(fr%2===0)grid();
+if(fr%3===0){const b=S.sel;if(b&&!b.ph){const A=S.B.map(q=>({x:q.x,z:q.z,ux:q.ux,uz:q.uz,M:q.M,r:q.r,k:q.k,ph:q.ph,th:0,held:q.held})),a=A[S.B.indexOf(b)],pa=pL.geometry.attributes.position;let ok=true;for(let k=0;k<420;k++){step(A,.06);pa.setXYZ(k,a.x,.2,a.z);if(!isFinite(a.x))ok=false}pa.needsUpdate=true;pL.visible=ok}else pL.visible=false}
+for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.l-=dt*.8;e.s.material.opacity=Math.max(0,e.l);if(e.l<=0){sc.remove(e.s);fx.splice(i,1)}}
+if(S.follow&&S.sel){cs.tx+=(S.sel.x-cs.tx)*.12;cs.tz+=(S.sel.z-cs.tz)*.12}
+if(document.body.className==='D'&&!drag&&!S.ride)cs.yaw+=dt*.03;
+if(S.ride&&S.sel){const b=S.sel,v=vel(b),m=Math.hypot(...v)||1,hx=m>1e-3?v[0]/m:1,hz=m>1e-3?v[1]/m:0;cam.position.set(b.x-hx*7,2.6,b.z-hz*7);cam.lookAt(b.x+hx*30,0,b.z+hz*30)}
+else{cam.position.set(cs.tx+cs.d*Math.cos(cs.pit)*Math.sin(cs.yaw),cs.d*Math.sin(cs.pit),cs.tz+cs.d*Math.cos(cs.pit)*Math.cos(cs.yaw));cam.lookAt(cs.tx,0,cs.tz)}
+R.render(sc,cam);if(fr%6===0)meas();requestAnimationFrame(frame)}
+if(innerWidth<760){$('left').open=false;$('right').open=false}
+rsz();mode('D');beat(0);sync();requestAnimationFrame(frame);
+</script></body></html>

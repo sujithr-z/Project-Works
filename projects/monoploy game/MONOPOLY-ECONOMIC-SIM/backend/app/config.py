@@ -1,0 +1,12 @@
+import os
+
+INITIAL_CASH = float(os.getenv('INITIAL_CASH', 1500.0))
+MAX_PROPERTY_LOAN_RATIO = float(os.getenv('MAX_PROPERTY_LOAN_RATIO', 0.70))
+DOWN_PAYMENT_RATIO = float(os.getenv('DOWN_PAYMENT_RATIO', 0.30))
+BASE_INTEREST_RATE = float(os.getenv('BASE_INTEREST_RATE', 0.05))
+MIN_INTEREST_RATE = float(os.getenv('MIN_INTEREST_RATE', 0.01))
+MAX_INTEREST_RATE = float(os.getenv('MAX_INTEREST_RATE', 0.20))
+DEFAULT_GRACE_PERIOD = int(os.getenv('DEFAULT_GRACE_PERIOD', 2))
+TOTAL_BOARD_TILES = 40
+SALARY_PASS_GO = 200.0
+DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///./monopoly_sim.db')

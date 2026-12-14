@@ -1,0 +1,17 @@
+# Crop Health Platform — ngrok Agent Configuration v3
+# Copy to ngrok.yml or pass this file explicitly with --config.
+# Set NGROK_AUTHTOKEN in your shell; never commit the token.
+# Leave url commented for random HTTPS addresses, or replace with reserved
+# ngrok domains from your account.
+version: 3
+
+agent:
+  authtoken: ${NGROK_AUTHTOKEN}
+
+endpoints:
+  # One public URL is enough: Vite proxies /api and /media to FastAPI.
+  - name: crophealth-farmer
+    # url: farmer-your-subdomain.ngrok.app
+    upstream:
+      url: 5173
+      protocol: http1

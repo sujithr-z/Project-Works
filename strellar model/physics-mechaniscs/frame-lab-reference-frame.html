@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FRAME LAB · The Story of Relative Motion</title>
+<style>
+:root{--bg:#02030a;--fg:#e4ecff;--mut:#8593b8;--acc:#6fb1ff;--warm:#ffb35c;--gold:#ffd36a;--cy:#6fe3ff;--panel:rgba(6,10,26,.74);--line:rgba(111,177,255,.28);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#02030a;--fg:#e4ecff;--mut:#8593b8;--panel:rgba(6,10,26,.74);--line:rgba(111,177,255,.28)}}
+:root[data-theme="dark"]{--bg:#02030a;--fg:#e4ecff;--mut:#8593b8;--panel:rgba(6,10,26,.74);--line:rgba(111,177,255,.28)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.p{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:8px;backdrop-filter:blur(8px);padding:10px 12px}
+.mono,table,.val{font-family:ui-monospace,Menlo,Consolas,monospace}
+#top{top:calc(12px + env(safe-area-inset-top,0px));left:14px;background:none;border:0;padding:0;letter-spacing:.3em;font:600 12px ui-monospace,monospace;color:var(--acc)}
+#top span{color:var(--mut);letter-spacing:.1em;margin-left:10px}
+#left{top:calc(40px + env(safe-area-inset-top,0px));left:14px;width:min(300px,44vw);display:none}
+#right{top:calc(40px + env(safe-area-inset-top,0px));right:14px;width:min(420px,48vw);display:none;max-height:calc(100vh - 190px);overflow:auto}
+#nar{left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(760px,94vw);text-align:center}
+#chn{font:600 11px ui-monospace,monospace;letter-spacing:.25em;color:var(--gold)}
+#txt{margin:6px 0 8px;font-size:15.5px;line-height:1.55;min-height:3.1em}
+button{font:inherit;font-size:12px;color:var(--fg);background:transparent;border:1px solid var(--line);padding:4px 11px;border-radius:5px;cursor:pointer}
+button.on,button:hover{background:rgba(111,177,255,.18);border-color:var(--acc)}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+h4{margin:0 0 6px;font:500 10.5px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.bar{display:grid;grid-template-columns:58px 1fr 52px;gap:6px;align-items:center;margin:5px 0;font-size:12px}
+.tr{position:relative;height:12px;background:rgba(255,255,255,.07);border-radius:3px}
+.tr i{position:absolute;top:0;height:100%;border-radius:3px}.tr u{position:absolute;top:-2px;height:16px;width:0;border-left:1px dashed var(--gold)}
+.tr s{position:absolute;left:50%;top:-2px;height:16px;border-left:1px solid var(--mut)}
+canvas#dg{width:100%;display:block;border-radius:6px;background:rgba(0,0,0,.35)}
+table{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:8px}th,td{padding:2px 5px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}tr.me td{color:var(--gold)}
+label{display:block;color:var(--mut);font-size:11.5px;margin-top:8px}label b{float:right;color:var(--fg);font-family:ui-monospace,monospace;font-weight:500}input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+.mb{font-size:11.5px;color:var(--fg);margin-top:8px}.mb em{color:var(--gold);font-style:normal}
+@media(max-width:760px){#left,#right{width:46vw}#txt{font-size:14px}}
+</style></head>
+<body>
+<canvas id="gl"></canvas>
+<div class="p" id="top">FRAME LAB<span id="chs"></span></div>
+<div class="p" id="left"><h4 id="bh">Relative velocity</h4><div id="bars"></div>
+<div class="row" id="obs" style="justify-content:flex-start;margin-top:8px"><button data-o="A">A · planet</button><button data-o="S">S · star</button><button data-o="C">C · ship</button></div></div>
+<div class="p" id="right"><h4>Spacetime skeleton · x (→) against time (↑)</h4><canvas id="dg" width="400" height="330"></canvas><div id="tb"></div><div class="mb" id="mb"></div>
+<div id="dial"><label>Speed of light c in the model <b id="co"></b><input type="range" id="ic" min="1" max="100" step="0.1" value="100"></label></div>
+<div id="fr"><label>Free observer β <b id="fo"></b><input type="range" id="if" min="-0.9" max="0.9" step="0.01" value="0"></label></div></div>
+<div class="p" id="nar"><div id="chn"></div><p id="txt"></p><div class="row"><button id="pv">◀ Back</button><button id="au" class="on">Auto</button><button id="nx">Next ▶</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),SX=5,D=4.8,VS=.6,VC=-.5,XC=7.2,TMIN=-4,TMAX=12;
+const OB={A:{x0:0,v:0,col:'#ffb35c',y:-1},S:{x0:0,v:VS,col:'#ffffff',y:5},C:{x0:XC,v:VC,col:'#6fe3ff',y:9}};
+const S={i:0,T:TMIN,cs:100,cT:100,ob:{x0:0,v:0},tg:'A',free:0,auto:true,typed:0,hold:0,st:0,oy:-1};
+const C=()=>S.cs>=99?1e9:S.cs,gam=v=>1/Math.sqrt(1-v*v/(C()*C())),f=(v,d=2)=>(+v).toFixed(d),atanh=x=>.5*Math.log((1+x)/(1-x));
+function at(x0,v,ob,T){const c2=C()*C(),F=ob.v,g=gam(F),t=(T/g+F*x0/c2)/(1-F*v/c2),x=x0+v*t;return{t,x,xp:g*(x-F*t)}}
+const vrel=(v,F)=>(v-F)/(1-F*v/(C()*C()));
+// ---------- three ----------
+const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x02030a);sc.fog=new THREE.FogExp2(0x02030a,.0045);
+const cam=new THREE.PerspectiveCamera(48,1,.5,1500);sc.add(new THREE.AmbientLight(0x6070a0,.9));const pl=new THREE.PointLight(0xffe2b8,1.7,0,1);pl.position.set(70,70,70);sc.add(pl);
+function rsz(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rsz);
+const AD=THREE.AdditiveBlending;
+const GT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const glow=(col,s,par,o=1)=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color:col,transparent:true,opacity:o,blending:AD,depthWrite:false}));p.scale.set(s,s,1);(par||sc).add(p);return p};
+const label=(t,col)=>{const c=document.createElement('canvas');c.width=320;c.height=64;const x=c.getContext('2d');x.font='600 28px sans-serif';x.fillStyle=col;x.textAlign='center';x.shadowColor=col;x.shadowBlur=8;x.fillText(t,160,40);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(11,2.2,1);sc.add(s);return s};
+const STG=new THREE.Group();sc.add(STG);   // everything at rest in the planet frame
+const wells=[[0,0,5,3.5,2.6,0x3d82e8],[-45,-14,4,3,2,0x58d18f],[52,10,6,4,3.4,0xe0643f]];
+const H=(x,z)=>-3-wells.reduce((s,[a,b,M,Rr])=>s+M/Math.sqrt(1+((x-a)**2+(z-b)**2)/(Rr*Rr)),0);
+{const P=[],Cc=[],st=2.5,col=(h)=>{const k=Math.min(1,(-3-h)/6);return[.15+.85*k,.36+.2*k,.95-.65*k]};
+const push=(x1,z1,x2,z2)=>{for(const[x,z]of[[x1,z1],[x2,z2]]){const h=H(x,z);P.push(x,h,z);Cc.push(...col(h))}};
+for(let x=-160;x<160;x+=st)for(let z=-70;z<=50;z+=st)push(x,z,x+st,z);for(let x=-160;x<=160;x+=st)for(let z=-70;z<50;z+=st)push(x,z,x,z+st);
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));
+STG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.8,blending:AD,depthWrite:false})));
+const sp=[],sc2=[];for(let i=0;i<3200;i++){sp.push((Math.random()-.5)*700,-20+Math.random()*140,-60-Math.random()*220);const w=Math.random();sc2.push(.7+.3*w,.8+.2*w,1-.3*w)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(sc2,3));
+STG.add(new THREE.Points(sg,new THREE.PointsMaterial({size:3,map:GT,vertexColors:true,transparent:true,blending:AD,depthWrite:false})))}
+for(const[x,z,M,Rr,r,hex]of wells){const y=H(x,z)+r*1.3,m=new THREE.Mesh(new THREE.SphereGeometry(r,40,28),new THREE.MeshLambertMaterial({color:hex}));m.position.set(x,y,z);STG.add(m);const gl=glow(hex,r*4.2,STG,.55);gl.position.set(x,y,z)}
+const beam=x=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,20,6),new THREE.MeshBasicMaterial({color:0x6fe3ff,transparent:true,opacity:.35,blending:AD,depthWrite:false}));m.position.set(x*SX,4,0);STG.add(m)};beam(0);beam(D);
+const av=new THREE.Group();av.add(new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,1.1,10),new THREE.MeshBasicMaterial({color:0xffb35c})));const hd=new THREE.Mesh(new THREE.SphereGeometry(.34,12,12),new THREE.MeshBasicMaterial({color:0xffd9a0}));hd.position.y=.8;av.add(hd);av.position.set(0,-1.2,0);STG.add(av);
+const gA=glow(0xffb35c,3,STG,.8);gA.position.set(0,-.7,0);
+// moving objects
+const star=new THREE.Mesh(new THREE.SphereGeometry(.5,16,16),new THREE.MeshBasicMaterial({color:0xffffff}));sc.add(star);const sg2=glow(0xbfe0ff,6),sg3=glow(0xffffff,2.2);
+const ship=new THREE.Mesh(new THREE.ConeGeometry(.6,2.6,10),new THREE.MeshLambertMaterial({color:0x6fe3ff,emissive:0x1b6f88}));ship.rotation.z=Math.PI/2;sc.add(ship);const shg=glow(0x6fe3ff,5);
+const N=44,tp=new Float32Array(N*3),tc=new Float32Array(N*3),tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(tp,3));tg.setAttribute('color',new THREE.BufferAttribute(tc,3));
+for(let i=0;i<N;i++){const k=1-i/N;tc.set([k,k,k*1.1],i*3)}sc.add(new THREE.Line(tg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:AD,depthWrite:false})));
+const fl=[0,D].map(x=>({x,s:glow(0xfff0b0,9,null,0)}));
+const lA=label('OBSERVER A','#ffb35c'),lS=label('OBSERVER S','#ffffff'),lC=label('OBSERVER C','#6fe3ff');
+// ---------- story ----------
+const ST=[
+{ch:'PROLOGUE · THE FABRIC',tx:'There is no stage and there are no actors. There is only a fabric: space and time woven into one. Stars are ripples in it. Planets are dents. Everything that exists is a thread passing through.',obs:null,ui:0,cs:100,vis:0},
+{ch:'ONE · A QUIET PLANET',tx:'Observer A stands on a quiet planet, looking up. Something is about to cross the sky.',obs:'A',ui:0,T0:-4,vis:1},
+{ch:'ONE · A SHOOTING STAR',tx:'A shooting star streaks overhead. A measures its speed against the sky: 0.60 c, to the right. The bars show every speed A can measure.',obs:'A',ui:1,vis:1},
+{ch:'TWO · THROUGH THE STAR’S EYES',tx:'Now ride the shooting star. You feel perfectly at rest. It is the planet that rushes toward you at 0.60 c, and the stars stream past. Nothing in you moved. Only the viewpoint did.',obs:'S',ui:1,T0:-4,vis:1},
+{ch:'TWO · A THIRD OBSERVER',tx:'A passing ship, observer C, flying the other way, sees the same star at 1.10 c in the old arithmetic. One star, three speeds. Speed is not a property of the star. It is a relationship. (The red bar is a warning. Remember it.)',obs:'C',ui:1,T0:-4,vis:2},
+{ch:'THREE · THE PARADOX',tx:'Speed is distance divided by time. If observers disagree on speed, they must disagree on distance, or time, or both. Take two events: the star passes the beacon over A, then the far beacon. Classical physics says: the clock is shared, the ruler is not.',obs:'A',cyc:['A','S','C'],cycT:4.5,ui:7,T0:-4,vis:2},
+{ch:'FOUR · COORDINATES ARE LABELS',tx:'Watch the two gold events. They never move. The arrow between them never changes. Only the observer’s grid tilts, and the readings Δt′ and Δx′ slide. A coordinate is a label painted on reality by whoever is looking. The universe owns no coordinate system.',obs:'FREE',sweep:1,ui:7,vis:2},
+{ch:'FIVE · WHY THE CLOCK SURVIVES',tx:'In the classical boost, one thing survives: time. The boost is a shear, [1 0; −v 1], that slides the arrow along the gold line Δt′ = Δt. Distance slides freely, duration is frozen. That is why we “agree on the clock” and not on the ruler.',obs:'C',ui:39,vis:2},
+{ch:'SIX · LIGHT BREAKS THE SHEAR',tx:'Then came light. Every observer measures the same speed for it. A shear cannot do that: watch the readout drift for S and C. So turn the dial. Bring the speed limit c down from infinity until light agrees for everyone.',obs:'C',cyc:['C','S','A'],cycT:3.5,ui:15,cs:1,vis:2,anim:9},
+{ch:'SEVEN · SPACETIME ROTATES',tx:'Time must bend too. A boost becomes a hyperbolic rotation, and the gold curve becomes a hyperbola. Everyone now disagrees about Δt and Δx, yet everyone agrees on one number: Δs² = c²Δt² − Δx². Speeds no longer add; their rapidities do, and nothing outruns light.',obs:'C',cyc:['A','S','C'],cycT:4.5,ui:79,cs:1,vis:2},
+{ch:'EPILOGUE · THE SKELETON',tx:'Distance and duration are shadows cast by one invariant arrow onto each observer’s axes. The star’s own clock measures the interval itself: proper time. The rest is perspective. Now it is yours: slide the dial, change observer, bend the grid.',obs:'S',ui:127,cs:1,vis:2}];
+let tm=0;
+function go(i){S.i=Math.max(0,Math.min(ST.length-1,i));const s=ST[S.i];S.typed=0;S.hold=0;S.st=0;if(s.obs&&s.obs!=='FREE')S.tg=s.obs;if(s.obs==='FREE')S.tg='FREE';if(s.T0!==undefined)S.T=s.T0;
+if(s.cs!==undefined)S.cT=s.anim?Math.max(1,s.cs):s.cs,S.cs=s.anim?100:S.cs,s.anim||(S.cT=s.cs);
+const u=s.ui;$('left').style.display=u&1?'block':'none';$('right').style.display=u&2?'block':'none';$('tb').style.display=u&4?'block':'none';$('dial').style.display=u&8?'block':'none';$('fr').style.display=u&16?'block':'none';$('mb').style.display=u&64?'block':'none';
+$('chn').textContent=s.ch;$('chs').textContent=(S.i+1)+' / '+ST.length}
+// bars
+const BR=[['Planet',0,'#ffb35c'],['Star',VS,'#ffffff'],['Ship',VC,'#6fe3ff']];$('bars').innerHTML=BR.map(([n],i)=>'<div class="bar"><span>'+n+'</span><div class="tr"><s></s><u id="u'+i+'"></u><i id="b'+i+'"></i></div><span class="val" id="v'+i+'"></span></div>').join('');
+const SCL=1.4,pct=v=>50+v/SCL*50;
+function bars(){const F=S.ob.v,lim=S.cs>=99?1:S.cs;$('bh').textContent='Velocity seen by '+(S.tg==='FREE'?'free observer':'observer '+S.tg)+' (units of c)';
+BR.forEach(([n,v,col],i)=>{const w=vrel(v,F),b=$('b'+i);b.style.left=(w>=0?50:pct(w))+'%';b.style.width=Math.abs(w)/SCL*50+'%';b.style.background=Math.abs(w)>lim+1e-6?'#ff4d5e':col;$('v'+i).textContent=(w>=0?'+':'')+f(w);
+$('v'+i).style.color=Math.abs(w)>lim+1e-6?'#ff7b88':'';const u=$('u'+i);u.style.left=pct(lim)+'%';})}
+// diagram
+const dgc=$('dg'),cx=dgc.getContext('2d');
+function dg(){const W=dgc.width,Hh=dgc.height,u=W/18,oy=Hh-3*u,X=x=>W/2+x*u,Y=t=>oy-t*u,F=S.ob.v,c=C(),c2=c*c,g=gam(F),T=S.T,x=cx,gal=S.cs>=99;
+x.clearRect(0,0,W,Hh);x.save();x.beginPath();x.rect(0,0,W,Hh);x.clip();
+const ln=(a,b,p,q)=>{x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(p),Y(q));x.stroke()};
+x.lineWidth=1;x.strokeStyle='rgba(111,177,255,.2)';for(let k=-16;k<=16;k++){ln(-10,k/g-F*10/c2,10,k/g+F*10/c2);ln(k/g-F*4,-4,k/g+F*13,13)}
+x.lineWidth=2.4;x.strokeStyle='#6fb1ff';ln(-F*4,-4,F*13,13);ln(-10,-F*10/c2,10,F*10/c2);
+x.lineWidth=1.4;x.strokeStyle='rgba(255,211,106,.55)';x.setLineDash([5,4]);if(!gal){ln(-4*c,-4,13*c,13);ln(4*c,-4,-13*c,13)}x.setLineDash([]);
+const wl=(x0,v,col)=>{x.strokeStyle=col;x.lineWidth=2;ln(x0-4*v,-4,x0+13*v,13)};wl(0,0,'#ffb35c');wl(0,VS,'#ffffff');wl(XC,VC,'#6fe3ff');
+const dT=D/VS,s2=c*c*dT*dT-D*D,dt2=g*(dT-F*D/c2),dx2=g*(D-F*dT);
+x.strokeStyle='#ffd36a';x.lineWidth=1.6;x.setLineDash([2,3]);x.beginPath();
+if(gal)x.moveTo(X(-10),Y(dT)),x.lineTo(X(10),Y(dT));else if(s2>0)for(let i=0;i<=80;i++){const xx=-10+i*.25,tt=Math.sqrt((s2+xx*xx)/c2);i?x.lineTo(X(xx),Y(tt)):x.moveTo(X(xx),Y(tt))}x.stroke();x.setLineDash([]);
+x.strokeStyle='#ffd36a';x.fillStyle='#ffd36a';x.lineWidth=2.4;ln(0,0,D,dT);
+const px=g*dt2,py=g*dx2,col=S.tg==='FREE'?'#fff':(OB[S.tg]||OB.A).col;x.strokeStyle=col;x.lineWidth=1.3;x.setLineDash([3,3]);ln(D,dT,F*px,px);ln(D,dT,py,F*py/c2);x.setLineDash([]);
+x.font='11px ui-monospace,monospace';x.fillStyle=col;x.fillText('Δt′='+f(dt2),X(F*px)+6,Y(px));x.fillText('Δx′='+f(dx2),X(py)-4,Y(F*py/c2)+14);
+for(const[xx,tt,n]of[[0,0,'E1'],[D,dT,'E2']]){x.fillStyle='#ffd36a';x.beginPath();x.arc(X(xx),Y(tt),5,0,7);x.fill();x.fillText(n,X(xx)+8,Y(tt)-6)}
+x.strokeStyle='rgba(255,255,255,.6)';x.setLineDash([2,4]);ln(-10,T/g-F*10/c2,10,T/g+F*10/c2);x.setLineDash([]);
+for(const[x0,v,cc]of[[0,0,'#ffb35c'],[0,VS,'#fff'],[XC,VC,'#6fe3ff']]){const a=at(x0,v,S.ob,T);x.fillStyle=cc;x.beginPath();x.arc(X(a.x),Y(a.t),4.5,0,7);x.fill()}
+x.fillStyle='#8593b8';x.fillText('x',W-12,oy-4);x.fillText('t',W/2+6,12);x.restore()}
+function tbl(){const dT=D/VS,c=C(),cc=S.cs>=99?1:c;let h='<table><tr><th>observer</th><th>Δt′</th><th>Δx′</th><th>Δs²</th><th>τ</th></tr>';
+for(const k of['A','S','C']){const v=OB[k].v,g=gam(v),a=g*(dT-v*D/(c*c)),b=g*(D-v*dT),s=cc*cc*a*a-b*b;h+='<tr'+(S.tg===k?' class="me"':'')+'><td>'+k+'</td><td>'+f(a)+'</td><td>'+f(b)+'</td><td>'+f(s,1)+'</td><td>'+(s>0?f(Math.sqrt(s)/cc):'–')+'</td></tr>'}
+$('tb').innerHTML=h+'</table>'+'<div class="mb">'+(S.cs>=99?'Δt′ is identical for all. Δs² (taking c = 1) disagrees.':'Δs² agrees for every observer: the invariant interval.')+'</div>'}
+function mb(){const c=C(),F=S.ob.v,L=(1-F)/(1-F/(c*c)),pS=atanh(VS/c),pC=atanh(VC/c),tot=pS-pC;
+$('mb').innerHTML='Light measured by this observer: <em>'+f(L,3)+' c</em> (reality says 1 for all)<br>Boost: φ = tanh⁻¹(v/c); matrix [coshφ −sinhφ; −sinhφ coshφ]<br>φ<sub>S</sub> = '+f(pS,3)+', φ<sub>C</sub> = '+f(pC,3)+' → star seen from C: φ = '+f(tot,3)+', v = <em>'+f(c*Math.tanh(tot),3)+' c</em> (naive sum: 1.100)'}
+// buttons / sliders
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.tg=b.dataset.o;ST[S.i].cyc=null;ST[S.i].sweep=0});
+$('ic').oninput=e=>{S.cs=S.cT=+e.target.value;ST[S.i].anim=0};$('if').oninput=e=>{S.free=+e.target.value;S.tg='FREE';ST[S.i].sweep=0;ST[S.i].cyc=null};
+$('nx').onclick=()=>go(S.i+1);$('pv').onclick=()=>go(S.i-1);$('au').onclick=()=>{S.auto=!S.auto;$('au').classList.toggle('on',S.auto)};
+// loop
+const cp=new THREE.Vector3(0,40,120),cl=new THREE.Vector3(0,-2,0);let last=performance.now();
+function frame(n){const dt=Math.min((n-last)/1000,.05);last=n;tm+=dt;S.st+=dt;const s=ST[S.i];
+S.T+=dt;if(S.T>TMAX)S.T=TMIN;
+S.typed+=dt*46;const len=s.tx.length;if(S.typed>=len+2){S.hold+=dt;if(S.auto&&S.hold>3.2&&S.i<ST.length-1)go(S.i+1)}
+$('txt').textContent=s.tx.slice(0,Math.min(len,S.typed|0))+(S.typed<len?'▌':'');
+if(s.cyc)S.tg=s.cyc[Math.floor(S.st/s.cycT)%s.cyc.length];
+if(s.anim){S.cT=1;S.cs+=(S.cT-S.cs)*Math.min(1,dt*.35);if(Math.abs(S.cs-1)<.05)S.cs=1}else S.cs+=(S.cT-S.cs)*Math.min(1,dt*3);
+$('ic').value=S.cs;$('co').textContent=S.cs>=99?'∞ (Galilean)':f(S.cs,2);$('fo').textContent=f(S.free);
+const tgo=S.tg==='FREE'?{x0:0,v:s.sweep?.7*Math.sin(S.st*.55):S.free}:OB[S.tg];if(s.sweep)S.free=tgo.v;
+const k=Math.min(1,dt*3.5);S.ob.x0+=(tgo.x0-S.ob.x0)*k;S.ob.v+=(tgo.v-S.ob.v)*k;S.oy+=((S.tg==='FREE'?5:OB[S.tg].y)-S.oy)*k;
+document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o===S.tg));
+const T=S.T,ob=S.ob,g=gam(ob.v);STG.scale.x=1/g;STG.position.x=-ob.v*T*SX;
+const a=at(0,VS,ob,T),b=at(XC,VC,ob,T),sx=a.xp*SX,shx=b.xp*SX;
+star.visible=sg2.visible=sg3.visible=s.vis>=1;ship.visible=shg.visible=s.vis>=2;star.position.set(sx,5,0);sg2.position.copy(star.position);sg3.position.copy(star.position);ship.position.set(shx,9,-3);shg.position.copy(ship.position);
+for(let i=0;i<N;i++){const p=at(0,VS,ob,T-i*.16).xp*SX;tp.set([p,5,0],i*3)}tg.attributes.position.needsUpdate=true;tg.setDrawRange(0,s.vis>=1?N:0);
+for(const e of fl){const ex=at(e.x,0,ob,T).xp*SX;e.s.position.set(ex,5,0);e.s.material.opacity=s.vis>=1?Math.exp(-(((ex-sx)/3)**2)):0}
+const oa=at(0,0,ob,T).xp*SX;lA.position.set(oa,1.6,0);lS.position.set(sx,8,0);lC.position.set(shx,12.5,-3);lA.visible=s.vis>=1;lS.visible=s.vis>=1;lC.visible=s.vis>=2;
+if(s.obs===null||!s.obs){const az=tm*.06,el=.3;cp.lerp(new THREE.Vector3(115*Math.sin(az),30+115*Math.sin(el),115*Math.cos(az)),.04);cl.lerp(new THREE.Vector3(0,-4,0),.05)}
+else{const ox=at(ob.x0,ob.v,ob,T).xp*SX;cp.lerp(new THREE.Vector3(ox+6*Math.sin(tm*.3),S.oy+5+Math.sin(tm*.2),36),.06);cl.lerp(new THREE.Vector3(ox,S.oy+1.5,0),.08)}
+cam.position.copy(cp);cam.lookAt(cl);R.render(sc,cam);
+if(s.ui&1)bars();if(s.ui&2){dg();if(s.ui&4)tbl();if(s.ui&64)mb()}
+requestAnimationFrame(frame)}
+rsz();go(0);requestAnimationFrame(frame);
+</script></body></html>

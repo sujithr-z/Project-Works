@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+/*
+ * CROP HEALTH SURVEILLANCE — Farmer App Design System
+ * Vibrant Agritech: Lush agricultural foliage greens, sunlit amber, rich status accents, clean cards.
+ */
+
+@theme {
+  --color-primary: #15803d;
+  --color-primary-hover: #166534;
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: #dcfce7;
+
+  --color-background: #f4f8f4;
+  --color-foreground: #14281d;
+  --color-surface: #ffffff;
+  --color-surface-2: #eaf3ec;
+
+  --color-card: #ffffff;
+  --color-card-foreground: #14281d;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #14281d;
+
+  --color-secondary: #e8f5ec;
+  --color-secondary-foreground: #166534;
+
+  --color-muted: #e5eee7;
+  --color-muted-foreground: #4b6b56;
+
+  --color-accent: #dcfce7;
+  --color-accent-foreground: #14532d;
+
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: #d2e4d6;
+  --color-input: #d2e4d6;
+  --color-ring: #16a34a;
+
+  --color-verified: #16a34a;
+  --color-verified-soft: #dcfce7;
+  --color-pending: #d97706;
+  --color-pending-soft: #fef3c7;
+  --color-critical: #dc2626;
+  --color-critical-soft: #fee2e2;
+  --color-info: #0284c7;
+  --color-info-soft: #e0f2fe;
+  --color-inactive: #64748b;
+  --color-inactive-soft: #f1f5f9;
+
+  --color-sev-low: #16a34a;
+  --color-sev-moderate: #d97706;
+  --color-sev-high: #ea580c;
+  --color-sev-severe: #dc2626;
+
+  --color-sidebar: #0f291e;
+  --color-sidebar-foreground: #e6f4ec;
+  --color-sidebar-primary: #4ade80;
+  --color-sidebar-primary-foreground: #0f291e;
+  --color-sidebar-accent: #194331;
+  --color-sidebar-border: #1f4f3b;
+
+  --shadow-raised: 0 10px 25px -5px rgba(21, 128, 61, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 2px 6px -1px rgba(20, 40, 29, 0.06), 0 1px 3px 0 rgba(20, 40, 29, 0.04);
+}
+
+:root {
+  --primary-green: #15803d;
+  --primary-green-hover: #166534;
+  --accent-green-light: #e8f5e9;
+  --radius: 0.75rem;
+
+  --background: #f4f8f4;
+  --foreground: #14281d;
+  --surface: #ffffff;
+  --surface-2: #eaf3ec;
+
+  --card: #ffffff;
+  --card-foreground: #14281d;
+  --popover: #ffffff;
+  --popover-foreground: #14281d;
+
+  --primary: #15803d;
+  --primary-foreground: #ffffff;
+  --primary-soft: #dcfce7;
+
+  --secondary: #e8f5ec;
+  --secondary-foreground: #166534;
+
+  --muted: #e5eee7;
+  --muted-foreground: #4b6b56;
+
+  --accent: #dcfce7;
+  --accent-foreground: #14532d;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #d2e4d6;
+  --input: #d2e4d6;
+  --ring: #16a34a;
+
+  --verified: #16a34a;
+  --verified-soft: #dcfce7;
+  --pending: #d97706;
+  --pending-soft: #fef3c7;
+  --critical: #dc2626;
+  --critical-soft: #fee2e2;
+  --info: #0284c7;
+  --info-soft: #e0f2fe;
+  --inactive: #64748b;
+  --inactive-soft: #f1f5f9;
+
+  --sev-low: #16a34a;
+  --sev-moderate: #d97706;
+  --sev-high: #ea580c;
+  --sev-severe: #dc2626;
+
+  --sidebar: #0f291e;
+  --sidebar-foreground: #e6f4ec;
+  --sidebar-primary: #4ade80;
+  --sidebar-primary-foreground: #0f291e;
+  --sidebar-accent: #194331;
+  --sidebar-border: #1f4f3b;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+  font-feature-settings: "tnum";
+}
+
+.field-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(20, 40, 29, 0.05);
+}
+
+.grid-paper {
+  background-image:
+    linear-gradient(to right, rgba(21, 128, 61, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 128, 61, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+.farmer-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 480px;
+  z-index: 30;
+}
+
+.farmer-bottom-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
